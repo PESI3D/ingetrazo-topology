@@ -393,3 +393,54 @@ def read_pdf(path, page_index=0):
                     "metric" if recs else None)
     return {"recs": recs, "scale": scale, "pages": n, "vec": vec,
             "texts": ptexts, "info": info}
+
+
+# ---------------------------------------------------------------------------
+# The unit of the heights on the plan (m, ft, … or typed in freely)
+# ---------------------------------------------------------------------------
+
+US_SURVEY_FOOT = 1200.0 / 3937.0
+
+#: unit names → metres; keys are lower case, without dots
+LENGTH_UNITS = {}
+for _names, _m in (
+        (("mm", "millimeter", "millimeters", "millimetre", "millimetres",
+          "milimetro", "milimetros", "milímetro", "milímetros"), 0.001),
+        (("cm", "centimeter", "centimeters", "centimetre", "centimetres",
+          "centimetro", "centimetros", "centímetro", "centímetros"), 0.01),
+        (("dm", "decimeter", "decimeters", "decimetre", "decimetres"), 0.1),
+        (("m", "meter", "meters", "metre", "metres", "metro", "metros"), 1.0),
+        (("km", "kilometer", "kilometers", "kilometre", "kilometres"), 1000.0),
+        (("in", '"', "inch", "inches", "zoll", "pulgada", "pulgadas"), 0.0254),
+        (("ft", "'", "foot", "feet", "fuß", "fuss", "pie", "pies",
+          "intl ft", "international foot", "international feet"), 0.3048),
+        (("us ft", "usft", "ft us", "ftus", "survey ft", "us survey ft",
+          "survey foot", "survey feet", "us survey foot", "us survey feet"),
+         US_SURVEY_FOOT),
+        (("yd", "yard", "yards"), 0.9144),
+        (("mi", "mile", "miles"), 1609.344)):
+    for _n in _names:
+        LENGTH_UNITS[_n] = _m
+
+_UNIT_TEXT = re.compile(r"^\s*([-+]?\d+(?:[.,]\d+)?(?:e[-+]?\d+)?)?\s*(.*?)\s*$",
+                        re.IGNORECASE)
+
+
+def length_unit_metres(text):
+    """Metres in one unit written as ``text`` — a name («ft», «feet»,
+    «US survey ft», «cm» …), a number with a unit («10 cm», «0.5 m») or a
+    bare number of metres («0.3048»). None if it cannot be read."""
+    m = _UNIT_TEXT.match(str(text or ""))
+    if not m:
+        return None
+    num, name = m.group(1), m.group(2)
+    name = " ".join(name.lower().replace(".", " ").replace("-", " ").split())
+    if not name:
+        factor = 1.0 if num else None           # bare number = metres
+    else:
+        factor = LENGTH_UNITS.get(name)
+    if factor is None:
+        return None
+    k = float(num.replace(",", ".")) if num else 1.0
+    v = k * factor
+    return v if v > 0 else None

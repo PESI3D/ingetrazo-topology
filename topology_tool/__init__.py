@@ -2967,11 +2967,10 @@ def survey_to_local(recs, origin="min", keep_height=False):
     return pts, (e0, n0, h0)
 
 
-#: The unit the spot heights are WRITTEN in on a plan (German site plans:
-#: metres, «412,35»). Read heights are converted from it into the model.
 #: The unit the heights are WRITTEN in on a plan. «Automatic» takes it
 #: from the plan itself (feet on an imperial plan, else metres); the
-#: others only convert an odd plan.
+#: others only convert an odd plan. Any other unit can be typed in
+#: (survey_pdf.length_unit_metres).
 HEIGHT_UNITS = (("auto", "Automatic (from the plan)", None),
                 ("m", "m (as written)", 1.0), ("cm", "cm", 0.01),
                 ("mm", "mm", 0.001), ("ft", "ft", 0.3048),
@@ -3117,6 +3116,7 @@ def _make_survey_class():
                                    QListWidgetItem, QPushButton,
                                    QSplitter, QTableWidget,
                                    QTableWidgetItem, QVBoxLayout, QWidget)
+    from .survey_pdf import length_unit_metres
     SurveyView = _make_survey_view_class()
 
     MAX_ROWS = 20000          # rows shown in the table (all are imported)
@@ -3193,12 +3193,18 @@ def _make_survey_class():
             self.c_hunit = QComboBox(gs)
             for code, label, _f in HEIGHT_UNITS:
                 self.c_hunit.addItem(label, code)
+            self.c_hunit.setEditable(True)
+            self.c_hunit.setInsertPolicy(QComboBox.NoInsert)
+            self.c_hunit.setCompleter(None)
+            self.c_hunit.setMinimumWidth(170)
             self.c_hunit.setToolTip(
                 "The unit the heights are written in on the plan. Automatic: "
                 "read from the plan — metres on a metric plan, feet on an "
                 "imperial one («1\" = 20'», «512'-6\"»). Pick a unit only "
-                "when a plan needs converting.")
-            self.c_hunit.currentIndexChanged.connect(self._hunit_changed)
+                "when a plan needs converting.\nOr type any unit: dm, yd, "
+                "US survey ft, a number with a unit («10 cm») or a number "
+                "of metres («0.3048»).")
+            self.c_hunit.editTextChanged.connect(self._hunit_changed)
             sl.addWidget(self.c_hunit)
             self._plan_unit = None
             self.c_docunit = QCheckBox("", gs)
@@ -3360,7 +3366,7 @@ def _make_survey_class():
                 self.b_build.setEnabled(False)
                 return
             self.recs = survey_from_pdf(d["recs"], self.scale,
-                                        self._hfactor())
+                                        self._hfactor() or 1.0)
             xs = [r["e"] for r in self.recs]
             ys = [r["n"] for r in self.recs]
             self.info = {"zone": None, "grid": "local",
@@ -3403,8 +3409,15 @@ def _make_survey_class():
             self._update_summary()
 
         def _hfactor(self):
-            code = self.c_hunit.currentData() if hasattr(self, "c_hunit") \
-                else "auto"
+            """Metres per height unit on the plan — None when a typed unit
+            cannot be read."""
+            code = "auto"
+            if hasattr(self, "c_hunit"):
+                text = self.c_hunit.currentText().strip()
+                i = self.c_hunit.findText(text)
+                if i < 0:                          # typed in freely
+                    return length_unit_metres(text)
+                code = self.c_hunit.itemData(i)
             if code in (None, "auto"):
                 code = "ft" if self._plan_unit == "imperial" else "m"
             return dict((c, f) for c, _l, f in HEIGHT_UNITS
@@ -3459,6 +3472,11 @@ def _make_survey_class():
 
         def _hunit_changed(self, *_a):
             f = self._hfactor()
+            self.c_hunit.setStyleSheet(
+                "" if f else "QComboBox { border: 1px solid #d04040; }")
+            if not f:
+                self._update_summary()
+                return
             for r in self.recs or []:
                 if r.get("h_raw") is not None:
                     r["h"] = r["h_raw"] * f
@@ -3631,6 +3649,12 @@ def _make_survey_class():
                              "a terrain needs at least three.")
                 self.b_build.setEnabled(False)
                 return
+            if not self._hfactor():
+                self._banner("error", "Heights in: unknown unit — pick one or "
+                             "type e.g. dm, yd, US survey ft, 10 cm or 0.3048 "
+                             "(metres).")
+                self.b_build.setEnabled(False)
+                return
             txt = (f"<b>{used:,} of {len(self.recs):,} heights</b> go into "
                    f"the terrain · area {ex[0]:,.0f} × {ex[1]:,.0f} m")
             if off:
@@ -3651,6 +3675,8 @@ def _make_survey_class():
 
         def _build(self):
             import os
+            if not self._hfactor():
+                return
             pts, origin, how = self.points()
             if len(pts) < 3:
                 return
