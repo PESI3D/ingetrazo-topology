@@ -1,16 +1,16 @@
 # Topology — Anleitung
 
 Gelände aus Höhenlinien oder Punkten für IngeTrazo.
-Version 1.3 · © 2026 Pesi (pesi3d.de) · GPL-3.0-or-later
+Version 1.3.1 · © 2026 Pesi (pesi3d.de) · GPL-3.0-or-later
 
 ---
 
 ## 1. Installation
 
 1. In IngeTrazo: **Extensions ▸ Open extensions folder** (Windows: `%APPDATA%\ingetrazo\plugins\`).
-2. `topology_tool_1.3.zip` dort entpacken, sodass der Ordner **`topology_tool`** direkt im Plugins-Ordner liegt (darin `__init__.py`). Über **Extensions ▸ Manage extensions…** installiert, passiert das von selbst.
+2. `topology_tool_1.3.1.zip` dort entpacken, sodass der Ordner **`topology_tool`** direkt im Plugins-Ordner liegt (darin `__init__.py`). Über **Extensions ▸ Manage extensions…** installiert, passiert das von selbst.
 3. Eine ältere **`topology_tool.py`** aus dem Plugins-Ordner löschen (Topology 1.0 / 1.1 war eine einzelne Datei).
-4. IngeTrazo neu starten. Die Version steht in den Dialogtiteln (`Topology 1.3 — …`).
+4. IngeTrazo neu starten. Die Version steht in den Dialogtiteln (`Topology 1.3.1 — …`).
 
 Menü: **Extensions ▸ Topology ▸** *Terrain from Contours… · Terrain from Points… · Terrain from Plan… · Edit Terrain…* — dazu die Werkzeugleiste **Topology** (je ein Icon). Höhenlinien und Punkte auch im Rechtsklick-Menü.
 
@@ -211,6 +211,6 @@ Alle Dialoge arbeiten in den **Einheiten des geöffneten Dokuments** — eingest
 
 **Aus einem Plan gelesene Höhen bleiben in der Einheit des Plans und werden darin gerechnet.** Ein metrischer Plan (`1:200`, `+402,35`) wird in Metern gelesen, ein Zoll-Plan (`1" = 20'`, `512'-6"`, `513.25'`) in Fuß:
 
-* **Heights in** bleibt auf *Automatic (from the plan)*. m, cm, mm, ft und in nur für den Notfall — ein Plan, dessen Höhen in einer anderen Einheit geschrieben sind (z. B. Höhen in cm).
+* **Heights in** bleibt auf *Automatic (from the plan)*. m, cm, mm, ft und in nur für den Notfall — ein Plan, dessen Höhen in einer anderen Einheit geschrieben sind (z. B. Höhen in cm). Jede andere Einheit lässt sich **ins Feld tippen**: `dm`, `yd`, `US survey ft`, eine Zahl mit Einheit (`10 cm`) oder eine reine Zahl in Metern (`0.3048`). Eine unbekannte Einheit bekommt einen roten Rahmen, *Build Terrain* bleibt aus.
 * Ist der Plan in einem anderen System als das Dokument, stellt ein Häkchen daneben (vorgewählt) das Dokument beim Erzeugen des Geländes auf die Einheit des Plans um: ft-in bei Zoll-Plänen, Meter bei metrischen.
 

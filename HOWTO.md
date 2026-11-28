@@ -1,16 +1,16 @@
 # Topology — How-to
 
 Terrain from contour lines or points for IngeTrazo.
-Version 1.3 · © 2026 Pesi (pesi3d.de) · GPL-3.0-or-later
+Version 1.3.1 · © 2026 Pesi (pesi3d.de) · GPL-3.0-or-later
 
 ---
 
 ## 1. Installation
 
 1. In IngeTrazo: **Extensions ▸ Open extensions folder** (Windows: `%APPDATA%\ingetrazo\plugins\`).
-2. Unzip `topology_tool_1.3.zip` there, so that the folder **`topology_tool`** sits directly in the plugins folder (it contains `__init__.py`). Installed through **Extensions ▸ Manage extensions…** this happens by itself.
+2. Unzip `topology_tool_1.3.1.zip` there, so that the folder **`topology_tool`** sits directly in the plugins folder (it contains `__init__.py`). Installed through **Extensions ▸ Manage extensions…** this happens by itself.
 3. Delete an older **`topology_tool.py`** from the plugins folder (Topology 1.0 / 1.1 was a single file).
-4. Restart IngeTrazo. The version is shown in the dialog titles (`Topology 1.3 — …`).
+4. Restart IngeTrazo. The version is shown in the dialog titles (`Topology 1.3.1 — …`).
 
 Menu: **Extensions ▸ Topology ▸** *Terrain from Contours… · Terrain from Points… · Terrain from Plan… · Edit Terrain…* — and the **Topology** toolbar (one icon each). Contours and points are also on the right-click menu.
 
@@ -211,6 +211,6 @@ All dialogs work in the **units of the open document** — set in IngeTrazo unde
 
 **Heights read from a plan stay in the plan's unit and are computed in it.** A metric plan (`1:200`, `+402,35`) is read in metres, an imperial plan (`1" = 20'`, `512'-6"`, `513.25'`) in feet:
 
-* **Heights in** stays on *Automatic (from the plan)*. m, cm, mm, ft and in are only for an emergency — a plan whose heights are written in another unit (e.g. heights in cm).
+* **Heights in** stays on *Automatic (from the plan)*. m, cm, mm, ft and in are only for an emergency — a plan whose heights are written in another unit (e.g. heights in cm). Any other unit can be **typed into the box**: `dm`, `yd`, `US survey ft`, a number with a unit (`10 cm`) or a bare number of metres (`0.3048`). An unknown unit gets a red frame and *Build Terrain* stays off.
 * When the plan is drawn in another system than the document, a tick next to it (on by default) switches the document to the plan's unit when the terrain is built: ft-in for an imperial plan, metres for a metric one.
 
